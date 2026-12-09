@@ -120,3 +120,8 @@ Avec -q 1 des 2 cotes on voit PUBLISH q1 et PUBACK. Sans -q 1 cote sub ca arrive
 11. Non si deconnexion propre. L'objet doit publier offline lui meme.
 
 12. Si les mesures sont frequentes, en perdre une c'est pas grave, la suivante arrive vite.
+
+## Etape 4
+
+Contrat dans docs/mqtt-contract.md
+
