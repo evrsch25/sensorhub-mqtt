@@ -1,4 +1,4 @@
-﻿# sensorhub-mqtt
+# sensorhub-mqtt
 
 Seance 07
 
@@ -125,3 +125,20 @@ Avec -q 1 des 2 cotes on voit PUBLISH q1 et PUBACK. Sans -q 1 cote sub ca arrive
 
 Contrat dans docs/mqtt-contract.md
 
+## Etape 5 - palier A
+
+Dans Git Bash:
+
+chmod +x simulateur/capteur.sh
+
+./simulateur/capteur.sh thermo-01
+
+./simulateur/capteur.sh thermo-02
+
+./simulateur/capteur.sh thermo-03
+
+Check:
+
+docker exec -it mosquitto mosquitto_sub -t "sensorhub/+/telemetry" -v
+
+![alt text](image-2.png)
