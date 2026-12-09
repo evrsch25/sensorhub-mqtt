@@ -165,3 +165,20 @@ Relancer `./capteur.sh thermo-02` -> online.
 Ctrl+C sur un capteur: pas d'offline auto, coupure propre donc pas de testament.
 
 ![alt text](image-3.png)
+
+## Etape 5 palier C
+
+Git Bash:
+```bash
+cd simulateur
+chmod +x superviseur.sh
+./superviseur.sh 22
+```
+
+Message pourri (CMD):
+```bat
+docker exec -i mosquitto mosquitto_pub -t "sensorhub/thermo-01/telemetry" -m "{\"t\":\"21,5\"}"
+```
+Le superviseur doit ecrire ignore et continuer.
+
+Reseau pas fiable: le broker accepte n'importe quoi donc faut checker cote appli. Une coupure peut perdre ou retarder des messages.
