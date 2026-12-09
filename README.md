@@ -142,3 +142,26 @@ Check:
 docker exec -it mosquitto mosquitto_sub -t "sensorhub/+/telemetry" -v
 
 ![alt text](image-2.png)
+
+## Etape 5 palier B
+
+Les 3 capteurs doivent tourner (palier A).
+
+Abo status:
+```bat
+docker exec -it mosquitto mosquitto_sub -t "sensorhub/+/status" -v
+```
+
+Les 3 online arrivent direct (retenu).
+
+Couper thermo-02:
+```bat
+docker exec mosquitto pkill -9 -f thermo-02
+```
+-> offline sur thermo-02.
+
+Relancer `./capteur.sh thermo-02` -> online.
+
+Ctrl+C sur un capteur: pas d'offline auto, coupure propre donc pas de testament.
+
+![alt text](image-3.png)
