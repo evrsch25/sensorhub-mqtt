@@ -59,3 +59,64 @@ Le broker a bien pris le message meme si c'est pas le bon format.
 7. v c'est la version du format, pour pouvoir le changer plus tard sans tout casser.
 
 8. Binaire, parce que LoRaWAN c'est paye a l'octet et une mesure / heure, JSON ca prend trop de place.
+
+## Etape 3
+
+### 3.1 Retenu
+
+```bat
+docker exec -it mosquitto mosquitto_pub -t "serre/device-42/status" -m "online" -q 1 -r
+docker exec -it mosquitto mosquitto_sub -t "serre/+/status" -v
+```
+
+Sans -r l'abonne tardif reçoit rien. Avec -r il reçoit online tout de suite.
+
+Effacer le retenu :
+
+```bat
+docker exec -it mosquitto mosquitto_pub -t "serre/device-42/status" -n -r
+```
+
+![alt text](image.png)
+
+### 3.2 Testament
+
+Terminal 1 :
+
+```bat
+docker exec -it mosquitto mosquitto_sub -t "serre/+/status" -v
+```
+
+Terminal 2 :
+
+```bat
+docker exec -it mosquitto mosquitto_pub -t "serre/device-42/status" -m "online" -q 1 -r
+docker exec -it mosquitto mosquitto_pub -i device-42 -t "serre/device-42/telemetry" -l --will-topic "serre/device-42/status" --will-payload "offline" --will-qos 1 --will-retain
+```
+
+Terminal 3 :
+
+```bat
+docker exec mosquitto pkill -9 mosquitto_pub
+```
+
+online puis offline apres le pkill. Ctrl+D coupe propre donc pas de testament.
+
+![alt text](image-1.png)
+
+### 3.3 QoS
+
+```bat
+docker exec -it mosquitto mosquitto_sub -t "serre/+/cmd" -v -q 1 -d
+docker exec -it mosquitto mosquitto_pub -t "serre/device-01/cmd" -m "{\"v\":1,\"target\":20}" -q 1 -d
+```
+
+Avec -q 1 des 2 cotes on voit PUBLISH q1 et PUBACK. Sans -q 1 cote sub ca arrive en q0 et plus de PUBACK cote abonne.
+
+9. QoS 1 peut renvoyer le msg. "Regler a 20" ca passe 2 fois. "Monter de 1" non.
+
+10. online c'est un etat, un abonne tardif doit le voir. Une mesure c'est un event, la retenir montrerait une vieille valeur.
+
+11. Non si deconnexion propre. L'objet doit publier offline lui meme.
+
+12. Si les mesures sont frequentes, en perdre une c'est pas grave, la suivante arrive vite.
